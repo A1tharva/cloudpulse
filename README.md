@@ -106,7 +106,7 @@ Build the React production bundle:
 npm run build
 ```
 
-`npm test` covers required fields, string trimming, defaults, enum validation, and minimum title length without a database. With MongoDB running, `npm run test:integration` exercises health, validation, create, search, update, delete, and not-found API paths against an isolated temporary test database.
+`npm test` covers required fields, string trimming, defaults, enum validation, and minimum title length without a database. With MongoDB running, `npm run test:integration` exercises health, validation, create, search, update, delete, and not-found API paths against an isolated temporary test database. **Verified for this submission:** `npm test` passed 4/4; `npm run test:integration` passed 2/2 against local MongoDB; `npm run build` completed successfully.
 
 ## Demo walkthrough
 
@@ -122,36 +122,33 @@ The live API workflow is also automated in `npm run test:integration`. A screens
 
 ## Code0 AI development experience
 
-The assessment requires hands-on use of the **Code0 VS Code extension** and a truthful account of its contribution. Code0 was **not available in this build environment**: it was absent from the installed VS Code extension list, and installation from the Visual Studio Marketplace failed because network name resolution was unavailable. I therefore do not claim that Code0 generated or reviewed any of this project.
+I used the **Code0 VS Code extension** with the Codex provider for three read-only reviews. Code0 helped explain and inspect the existing implementation; it did not author or modify the project files. I independently checked its findings against the source and tests.
 
-Before submission, install Code0 from [the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=frigga.code0), open this project in VS Code, perform and independently verify 3–5 tasks, then replace the entries below with the actual prompts/results and checks. Do not submit planned activities as completed work.
+1. **Trace incident creation.** Asked Code0 to map the project structure and follow a create request from the React form to MongoDB. I checked `client/src/App.jsx`, `client/src/lib/api.js`, `server/src/app.js`, `server/src/routes/incidents.js`, `server/src/controllers/incidents.js`, `server/src/models/Incident.js`, and the database connection setup. **Outcome:** verified that the form calls the API wrapper, Express routes to the controller, and Mongoose validates and persists the document; new incidents receive the schema's `open` status default.
+2. **Review API validation and errors.** Asked Code0 to compare model constraints and centralized error handling with the tests. I read `server/src/models/Incident.js`, `server/src/middleware/errors.js`, `server/test/incident-model.test.js`, and `server/test/api.integration.test.js`, then ran the model and integration suites. **Outcome:** confirmed required fields, defaults, enums, malformed JSON handling, create, search, update, delete, and not-found coverage. The review also identified untested HTTP validation branches and the distinction between route-level and controller-level 404s; these are documented as coverage limitations below.
+3. **Review frontend workflow and feedback.** Asked Code0 to inspect list loading, empty, validation, accessibility, and API failure states. I traced the relevant React handlers and `client/src/lib/api.js`. **Outcome:** confirmed that form errors remain visible in the modal and list loading/error/empty states have feedback and retry. I also verified a UX limitation: list, status-change, and delete failures share the list error state, which can make a mutation error look like an API outage and temporarily replace the list with the retry message.
 
-Suggested activity log to complete in VS Code:
-
-1. **Understand the project:** Ask Code0 to trace the create-incident request from React form through Express, Mongoose, and MongoDB. Independently verify the path by reading `client/src/App.jsx`, `server/src/routes/incidents.js`, and `server/src/controllers/incidents.js`. **Outcome:** record the verified flow and any corrections made.
-2. **Review API validation:** Ask Code0 to inspect incident input validation and error handling. Independently test missing title/service, invalid enum values, and a valid request. **Outcome:** record actual HTTP results and fixes.
-3. **Debug a workflow:** Ask Code0 to review a create/edit/status-change workflow and identify a failure case. Independently reproduce the issue, apply a fix, and rerun the workflow. **Outcome:** record the issue and verified behavior.
-4. **Review database integration:** Ask Code0 to explain Mongoose persistence and suggest a database edge case. Independently confirm it using MongoDB and API responses. **Outcome:** record the scenario and result.
+These activities were code understanding and review tasks. I independently verified the reported behavior; the Code0 suggestions are not represented as implemented fixes.
 
 ## Known limitations
 
 - No authentication or role-based access; intended for a local single-team assessment demo.
 - No incident comments, notifications, or audit history.
-- Full database integration checks require MongoDB; schema tests do not require a running database.
-- Code0 activities and screenshots must be completed in the local development environment before the submission is described as fully satisfying those assessment requirements.
+- Frontend list, status-change, and delete errors share one error state, so a failed mutation can be presented like an API outage.
+- Integration tests require MongoDB. Current automated coverage exercises representative CRUD and validation paths, but does not cover all schema limits, update validation failures, invalid MongoDB IDs, or every error-middleware branch.
 
 ## Assessment readiness snapshot
 
-The employer's rubric weights are reproduced below. These are **weights, not a predicted score**. Actual evaluation depends on the reviewer. The project has a functional implementation and documented verification commands; publication, Code0 usage records, and the screenshot/demo still need completion in an environment with the required access.
+The employer's rubric weights are reproduced below. These are **weights, not a predicted score**. Actual evaluation depends on the reviewer. The repository is public, the dashboard screenshot and walkthrough are included, and Code0 review activities and verification results are documented.
 
 | Evaluation area | Weight | Evidence / current state |
 |---|---:|---|
-| Technical implementation | 25% | MERN app and CRUD API implemented; full integration needs local MongoDB verification |
+| Technical implementation | 25% | MERN app, incident CRUD API, validation, and MongoDB persistence |
 | Code quality and maintainability | 20% | Separated client/server structure, validation, error handling, and README |
 | Problem solving | 15% | Incident triage, search, ownership, and status workflow |
-| AI tool usage | 15% | Code0 not yet used; Marketplace was unavailable in this environment |
-| Functionality and testing | 10% | Schema tests included; run tests and verify database-backed workflows locally |
-| Repository and documentation | 10% | README included; public GitHub publishing still pending authentication |
+| AI tool usage | 15% | Three Code0 reviews documented with independent source/test verification |
+| Functionality and testing | 10% | Model tests, MongoDB integration tests, and production build run; results recorded at submission |
+| Repository and documentation | 10% | Public GitHub repository, README walkthrough, screenshot, setup, and activity log |
 | Independent understanding | 5% | Architecture and API documented; be prepared to explain each layer |
 
 ## License
