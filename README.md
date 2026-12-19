@@ -110,13 +110,15 @@ npm run build
 
 ## Demo walkthrough
 
+![CloudPulse incident dashboard](docs/screenshots/cloudpulse-dashboard.png)
+
 1. Start MongoDB and run `npm run seed` to load four sample incidents.
 2. Start the API and React client, then open [http://localhost:5173](http://localhost:5173). The dashboard shows the seeded service incidents and their priority/status summary.
 3. Select **New incident**, enter a title and service, choose a severity, and assign an owner. The new item appears in the incident list.
 4. Search by title, service, or owner; use the status tabs to focus the list. Change an incident status inline, or open it to edit details.
 5. Resolve an incident and confirm it leaves the active count. Delete is available from the row and asks for confirmation.
 
-The live API workflow is also automated in `npm run test:integration`. A screenshot or video recording is not included; the browser preview helper was unavailable in this build environment, so the README provides this reproducible walkthrough instead.
+The live API workflow is also automated in `npm run test:integration`. A screenshot of the running dashboard is included above, alongside this reproducible walkthrough.
 
 ## Code0 AI development experience
 

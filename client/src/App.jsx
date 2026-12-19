@@ -84,6 +84,12 @@ function App() {
     resolved: incidents.filter((item) => item.status === 'resolved').length,
     critical: incidents.filter((item) => item.severity === 'critical' && item.status !== 'resolved').length
   }), [incidents]);
+  const leadIncident = useMemo(() => {
+    const priority = { critical: 0, high: 1, medium: 2, low: 3 };
+    return incidents
+      .filter((item) => item.status !== 'resolved')
+      .sort((a, b) => priority[a.severity] - priority[b.severity])[0];
+  }, [incidents]);
 
   async function saveIncident(form, id) {
     if (id) await api.update(id, form); else await api.create(form);
@@ -105,16 +111,28 @@ function App() {
       <a className="brand" href="#top" aria-label="CloudPulse home"><span className="brand-mark"><Icon name="pulse"/></span><span>cloud<span className="brand-light">pulse</span></span></a>
       <div className="workspace"><span className="workspace-icon">N</span><span><strong>Northstar Cloud</strong><small>Workspace</small></span><span className="workspace-chevron">⌄</span></div>
       <p className="nav-label">WORKSPACE</p>
-      <nav className="main-nav"><a className="nav-item selected" href="#incidents"><Icon name="grid"/>Incidents<span className="nav-count">{counts.open}</span></a><a className="nav-item muted" href="#services"><span className="nav-dot">◈</span>Services</a></nav>
+      <nav className="main-nav"><a className="nav-item selected" href="#incidents"><Icon name="grid"/>Incidents<span className="nav-count">{counts.open}</span></a></nav>
       <div className="sidebar-spacer"/>
-      <div className="sidebar-note"><span className="note-icon">✳</span><div><strong>Stay ahead of outages</strong><p>Keep every response calm, clear and coordinated.</p></div></div>
+      <div className="sidebar-note"><div className="severity-key-title">SEVERITY KEY</div><div className="severity-key"><i className="key-dot key-critical"/><strong>Critical</strong><span>Page now</span></div><div className="severity-key"><i className="key-dot key-high"/><strong>High</strong><span>Respond soon</span></div><div className="severity-key"><i className="key-dot key-medium"/><strong>Medium</strong><span>Keep watch</span></div><div className="severity-key"><i className="key-dot key-low"/><strong>Low</strong><span>Informational</span></div></div>
       <div className="profile"><div className="avatar avatar-user">AY</div><div><strong>Atharva Yadav</strong><small>Engineering</small></div><span className="profile-dots">···</span></div>
     </aside>
 
     <main id="top" className="main-content">
-      <header className="topbar"><div className="breadcrumbs">Workspace <Icon name="chevron"/> <strong>Incidents</strong></div><div className="top-actions"><span className="live-indicator"><i/> Systems operational</span><button className="icon-button notification" aria-label="Notifications"><Icon name="bell"/><i/></button><div className="avatar avatar-user small-avatar">AY</div></div></header>
+      <header className="topbar"><div className="breadcrumbs"><span className="crumb-workspace">NORTHSTAR CLOUD</span><Icon name="chevron"/> <strong>RESPONSE DESK</strong></div><div className="top-actions"><span className={`live-indicator ${error ? "is-offline" : ""}`}><i/> {loading ? "Syncing records" : error ? "API unavailable" : "API connected"}</span><span className="top-date">{new Intl.DateTimeFormat("en", { weekday: "short", month: "short", day: "numeric" }).format(new Date())}</span><div className="avatar avatar-user small-avatar">AY</div></div></header>
       <div className="content-wrap" id="incidents">
-        <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-pip"/> INCIDENT RESPONSE</div><h1>Incident workspace</h1><p className="subtitle">A clear view of what needs attention across your cloud services.</p></div><button className="button button-primary create-button" onClick={() => setModal({})}><Icon name="plus"/> New incident</button></div>
+        <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-pip"/> RESPONSE SNAPSHOT</div><h1>Incident control</h1><p className="subtitle">One clear view of service health and response.</p></div><button className="button button-primary create-button" onClick={() => setModal({})}><Icon name="plus"/> New incident</button></div>
+
+        <section className={`signal-panel ${leadIncident ? `signal-${leadIncident.severity}` : 'signal-clear'}`} aria-label="Highest priority incident">
+          <div className="signal-art" aria-hidden="true"><span/><span/><span/><span/><span/></div>
+          <div className="signal-copy">
+            <div className="signal-kicker"><i/> {leadIncident ? 'PRIORITY SIGNAL' : 'ALL SYSTEMS QUIET'}</div>
+            <h2>{leadIncident ? leadIncident.title : 'No active incidents'}</h2>
+            <p>{leadIncident ? `${leadIncident.service} · ${leadIncident.owner || 'Unassigned'} · Updated ${relativeTime(leadIncident.updatedAt)}` : 'Your services are clear. New incidents will appear here.'}</p>
+          </div>
+          <div className="signal-side">
+            {leadIncident ? <><span className={`signal-severity signal-severity-${leadIncident.severity}`}>{leadIncident.severity} priority</span><span className="signal-status">{leadIncident.status}</span><button className="signal-review" onClick={() => setModal(leadIncident)}>Review incident <span>↗</span></button></> : <span className="signal-clear-mark"><Icon name="check"/> Clear</span>}
+          </div>
+        </section>
 
         <section className="metric-grid" aria-label="Incident summary">
           <article className="metric-card"><div className="metric-head"><span>Active incidents</span><span className="metric-symbol symbol-amber"><Icon name="alert"/></span></div><div className="metric-value">{loading ? '—' : counts.open + counts.investigating}<span className="metric-change">{counts.open + counts.investigating ? 'Needs attention' : 'All clear'}</span></div><div className="metric-foot"><span className="metric-dot amber"/>Open or under investigation</div></article>
@@ -123,7 +141,7 @@ function App() {
         </section>
 
         <section className="list-panel" aria-label="Incident list">
-          <div className="list-heading"><div><h2>All incidents <span className="heading-count">{counts.all}</span></h2><p>Track, triage and resolve service disruptions.</p></div><button className="button button-secondary desktop-create" onClick={() => setModal({})}><Icon name="plus"/> Create incident</button></div>
+          <div className="list-heading"><div><h2>Response queue <span className="heading-count">{counts.all}</span></h2><p>Every signal, owner and next step in one place.</p></div><button className="button button-secondary desktop-create" onClick={() => setModal({})}><Icon name="plus"/> Create incident</button></div>
           <div className="list-toolbar"><div className="tabs" role="tablist" aria-label="Filter incidents">{filters.map((filter) => <button key={filter} role="tab" aria-selected={activeFilter === filter} className={`tab ${activeFilter === filter ? 'active' : ''}`} onClick={() => setActiveFilter(filter)}>{tabLabel[filter]}<span>{filter === 'all' ? counts.all : incidents.filter((item) => item.status === filter).length}</span></button>)}</div><label className="search-box"><Icon name="search"/><input value={searchValue} onChange={(event) => setSearchValue(event.target.value)} placeholder="Search incidents…" aria-label="Search incidents"/><kbd>⌘ K</kbd></label></div>
           <div className="table-scroll"><div className="incident-table"><div className="table-header"><span>INCIDENT</span><span>SEVERITY</span><span>STATUS</span><span>OWNER</span><span>LAST UPDATED</span><span/></div>
             {loading ? <div className="table-state"><span className="spinner"/>Loading incidents…</div> : error ? <div className="table-state error-state"><span>{error}</span><button className="button button-secondary" onClick={load}>Try again</button></div> : visibleIncidents.length === 0 ? <div className="empty-state"><span className="empty-icon"><Icon name="check"/></span><h3>{search || activeFilter !== 'all' ? 'No matching incidents' : 'Your workspace is clear'}</h3><p>{search || activeFilter !== 'all' ? 'Try another search or status filter.' : 'When an issue comes up, create an incident to coordinate your response.'}</p>{!search && activeFilter === 'all' && <button className="button button-primary" onClick={() => setModal({})}><Icon name="plus"/> Create first incident</button>}</div> : visibleIncidents.map((item) => <article className="table-row" key={item._id}>
@@ -135,7 +153,7 @@ function App() {
               <div className="row-actions"><button aria-label={`Edit ${item.title}`} className="text-action" onClick={() => setModal(item)}>Edit</button><button aria-label={`Delete ${item.title}`} className="text-action delete-action" onClick={() => deleteIncident(item)}>Delete</button></div>
             </article>)}
           </div></div>
-          <footer className="list-footer"><span>Showing <strong>{visibleIncidents.length}</strong> of <strong>{counts.all}</strong> incidents</span><span>Updated just now <span className="footer-live"/></span></footer>
+          <footer className="list-footer"><span>Showing <strong>{visibleIncidents.length}</strong> of <strong>{counts.all}</strong> records</span><span>Updated just now <span className="footer-live"/></span></footer>
         </section>
         <footer className="app-footer"><span>© 2026 CloudPulse</span><span><i/> Live incident data</span><span>Built for calmer cloud operations</span></footer>
       </div>
