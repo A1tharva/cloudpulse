@@ -1,0 +1,20 @@
+{
+  "name": "cloudpulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A MERN incident tracker for small cloud teams.",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "npm run dev:server",
+    "dev:server": "npm --workspace server run dev",
+    "dev:client": "npm --workspace client run dev",
+    "build": "npm --workspace client run build",
+    "start": "npm --workspace server start",
+    "test": "npm --workspace server test",
+    "seed": "npm --workspace server run seed",
+    "test:integration": "npm --workspace server run test:integration"
+  }
+}
